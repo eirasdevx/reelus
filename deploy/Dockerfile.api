@@ -25,7 +25,7 @@ RUN dotnet tool restore \
  && dotnet ef migrations bundle --project src/ReelUs.Api/ReelUs.Api.csproj --configuration Release \
       --self-contained -r linux-x64 -o /bundle/efbundle
 
-FROM mcr.microsoft.com/dotnet/runtime-deps:10.0 AS migrator
+FROM mcr.microsoft.com/dotnet/runtime-deps:11.0 AS migrator
 COPY --from=bundle /bundle/efbundle /efbundle
 USER $APP_UID
 ENTRYPOINT ["/efbundle"]
