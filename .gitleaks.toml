@@ -1,0 +1,15 @@
+# Gitleaks config: default rules plus allow-listing of the documented, intentionally fake
+# development/test values (they are rejected at startup in Production by StartupSafety).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Documented fake dev/test values"
+regexes = [
+  '''ZGV2ZWxvcG1lbnQtb25seS1rZXktZG8tbm90LXVzZS1pbi1wcm9kdWN0aW9uISE=''',
+  '''dGVzdGluZy1vbmx5LWtleS1kby1ub3QtdXNlLWluLXByb2R1Y3Rpb24tMTIzNDU2''',
+  '''REPLACE_WITH_BASE64_32_BYTES_MINIMUM_RANDOM_KEY''',
+  '''change_me[a-z_]*''',
+  '''reelus_dev_password''',
+  '''reelus_s3_dev_(key|secret)''',
+]

@@ -1,0 +1,40 @@
+# Build output
+bin/
+obj/
+artifacts/
+# Carpeta temporal ASCII para compilar Android desde rutas con tildes (ver README)
+.tmp/
+*.user
+*.suo
+.vs/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+TestResults/
+*.trx
+*.coverage
+
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+secrets.json
+*.pfx
+*.p12
+*.keystore
+*.jks
+*.mobileprovision
+*.pem
+*.key
+
+# Local runtime data
+.local/
+storage-data/
+mail-outbox/
+*.db
+*.db-shm
+*.db-wal
+
+# Stale artefacts from the pre-restructure template project (Visual Studio may regenerate them)
+/packages.lock.json

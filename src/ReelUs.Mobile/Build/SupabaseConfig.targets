@@ -1,0 +1,95 @@
+<Project>
+  <!--
+    Genera SupabaseConfig.g.cs (URL y clave PÚBLICA del proyecto Supabase de la web) al compilar.
+
+    Origen de cada valor, por orden de prioridad:
+      1. Variable de entorno (SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_LOCAL_ANON_KEY): CI.
+      2. El archivo .env de la raíz del repo (copia de .env.example, ignorado por git).
+    Si no hay valor, la constante queda vacía (Debug cae a Supabase local; Release no tiene servidor).
+
+    La compilación FALLA si se intenta meter una clave secreta (sb_secret_… o un JWT service_role)
+    o un valor con forma inesperada. Así nada que no sea la clave pública acaba dentro de la app.
+  -->
+  <PropertyGroup>
+    <ReelUsEnvFile Condition="'$(ReelUsEnvFile)' == ''">$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..', '..', '..', '.env'))</ReelUsEnvFile>
+  </PropertyGroup>
+
+  <!-- BeforeBuild: antes de cualquier compilación (WinUI hace una pasada propia, XamlPreCompile, antes de
+       CoreCompile). CoreCompile: para las compilaciones de diseño del IDE, que no pasan por BeforeBuild. -->
+  <Target Name="ReelUsGenerateSupabaseConfig" BeforeTargets="BeforeBuild;XamlPreCompile;CoreCompile">
+    <ReadLinesFromFile File="$(ReelUsEnvFile)" Condition="Exists('$(ReelUsEnvFile)')">
+      <Output TaskParameter="Lines" ItemName="_ReelUsEnvLine" />
+    </ReadLinesFromFile>
+
+    <ItemGroup>
+      <_ReelUsEnvUrl Include="@(_ReelUsEnvLine)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Identity)', '^\s*SUPABASE_URL\s*='))" />
+      <_ReelUsEnvAnon Include="@(_ReelUsEnvLine)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Identity)', '^\s*SUPABASE_ANON_KEY\s*='))" />
+      <_ReelUsEnvLocal Include="@(_ReelUsEnvLine)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Identity)', '^\s*SUPABASE_LOCAL_ANON_KEY\s*='))" />
+    </ItemGroup>
+
+    <PropertyGroup>
+      <!-- Las listas de ítems no se expanden dentro de funciones de propiedad: primero a propiedad. -->
+      <_ReelUsEnvUrlLine>@(_ReelUsEnvUrl)</_ReelUsEnvUrlLine>
+      <_ReelUsEnvAnonLine>@(_ReelUsEnvAnon)</_ReelUsEnvAnonLine>
+      <_ReelUsEnvLocalLine>@(_ReelUsEnvLocal)</_ReelUsEnvLocalLine>
+
+      <!-- Variable de entorno primero; si no, la última línea del .env con esa clave. -->
+      <_ReelUsSupabaseUrl>$(SUPABASE_URL)</_ReelUsSupabaseUrl>
+      <_ReelUsSupabaseUrl Condition="'$(_ReelUsSupabaseUrl)' == '' And '@(_ReelUsEnvUrl)' != ''">$([System.Text.RegularExpressions.Regex]::Replace('$(_ReelUsEnvUrlLine)', '^(.*;)?\s*SUPABASE_URL\s*=', ''))</_ReelUsSupabaseUrl>
+      <_ReelUsSupabaseUrl>$(_ReelUsSupabaseUrl.Trim())</_ReelUsSupabaseUrl>
+
+      <_ReelUsSupabaseAnon>$(SUPABASE_ANON_KEY)</_ReelUsSupabaseAnon>
+      <_ReelUsSupabaseAnon Condition="'$(_ReelUsSupabaseAnon)' == '' And '@(_ReelUsEnvAnon)' != ''">$([System.Text.RegularExpressions.Regex]::Replace('$(_ReelUsEnvAnonLine)', '^(.*;)?\s*SUPABASE_ANON_KEY\s*=', ''))</_ReelUsSupabaseAnon>
+      <_ReelUsSupabaseAnon>$(_ReelUsSupabaseAnon.Trim())</_ReelUsSupabaseAnon>
+
+      <_ReelUsSupabaseLocal>$(SUPABASE_LOCAL_ANON_KEY)</_ReelUsSupabaseLocal>
+      <_ReelUsSupabaseLocal Condition="'$(_ReelUsSupabaseLocal)' == '' And '@(_ReelUsEnvLocal)' != ''">$([System.Text.RegularExpressions.Regex]::Replace('$(_ReelUsEnvLocalLine)', '^(.*;)?\s*SUPABASE_LOCAL_ANON_KEY\s*=', ''))</_ReelUsSupabaseLocal>
+      <_ReelUsSupabaseLocal>$(_ReelUsSupabaseLocal.Trim())</_ReelUsSupabaseLocal>
+      <!-- La clave local solo se usa en Debug: Release no la lleva dentro. -->
+      <_ReelUsSupabaseLocal Condition="'$(Configuration)' != 'Debug'"></_ReelUsSupabaseLocal>
+
+      <!-- Fragmentos base64url de "service_role" en sus tres alineaciones posibles dentro del payload de un JWT. -->
+      <_ReelUsServiceRolePattern>c2VydmljZV9yb2xl|NlcnZpY2Vfcm9sZ|zZXJ2aWNlX3JvbG</_ReelUsServiceRolePattern>
+      <_ReelUsKeyPattern>^[A-Za-z0-9._-]{21,2047}$</_ReelUsKeyPattern>
+    </PropertyGroup>
+
+    <Error Condition="'$(_ReelUsSupabaseUrl)' != '' And !$([System.Text.RegularExpressions.Regex]::IsMatch('$(_ReelUsSupabaseUrl)', '^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?/?$'))"
+           Text="SUPABASE_URL debe ser la URL https:// del proyecto (p. ej. https://abcd1234.supabase.co), sin comillas ni ruta." />
+
+    <Error Condition="$(_ReelUsSupabaseAnon.StartsWith('sb_secret_')) Or $(_ReelUsSupabaseLocal.StartsWith('sb_secret_'))"
+           Text="Has puesto una clave SECRETA de Supabase (sb_secret_…). En la app solo va la clave pública (anon / sb_publishable_…). Revócala si ha salido de tu máquina." />
+    <Error Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('$(_ReelUsSupabaseAnon)', '$(_ReelUsServiceRolePattern)')) Or $([System.Text.RegularExpressions.Regex]::IsMatch('$(_ReelUsSupabaseLocal)', '$(_ReelUsServiceRolePattern)'))"
+           Text="Has puesto la clave service_role de Supabase. En la app solo va la clave pública (anon / sb_publishable_…). Revócala si ha salido de tu máquina." />
+
+    <Error Condition="'$(_ReelUsSupabaseAnon)' != '' And !$([System.Text.RegularExpressions.Regex]::IsMatch('$(_ReelUsSupabaseAnon)', '$(_ReelUsKeyPattern)'))"
+           Text="SUPABASE_ANON_KEY no tiene forma de clave de Supabase (sin comillas ni espacios)." />
+    <Error Condition="'$(_ReelUsSupabaseLocal)' != '' And !$([System.Text.RegularExpressions.Regex]::IsMatch('$(_ReelUsSupabaseLocal)', '$(_ReelUsKeyPattern)'))"
+           Text="SUPABASE_LOCAL_ANON_KEY no tiene forma de clave de Supabase (sin comillas ni espacios)." />
+    <Error Condition="'$(_ReelUsSupabaseUrl)' != '' And '$(_ReelUsSupabaseAnon)' == ''"
+           Text="Hay SUPABASE_URL pero falta SUPABASE_ANON_KEY." />
+
+    <Warning Condition="'$(Configuration)' == 'Release' And '$(_ReelUsSupabaseUrl)' == ''"
+             Text="SUPABASE_URL está vacía: esta compilación Release no podrá usar los carretes compartidos." />
+
+    <PropertyGroup>
+      <_ReelUsSupabaseConfigFile>$(IntermediateOutputPath)SupabaseConfig.g.cs</_ReelUsSupabaseConfigFile>
+      <_ReelUsSupabaseConfigText>// &lt;auto-generated /&gt; Generado por Build/SupabaseConfig.targets desde .env o variables de entorno. No editar.
+namespace ReelUs.Mobile.Services.Remote%3B
+
+public static partial class SupabaseConfig
+{
+    public const string ProjectUrl = &quot;$(_ReelUsSupabaseUrl)&quot;%3B
+    public const string AnonKey = &quot;$(_ReelUsSupabaseAnon)&quot;%3B
+    public const string LocalAnonKey = &quot;$(_ReelUsSupabaseLocal)&quot;%3B
+}</_ReelUsSupabaseConfigText>
+    </PropertyGroup>
+
+    <WriteLinesToFile File="$(_ReelUsSupabaseConfigFile)" Lines="$(_ReelUsSupabaseConfigText)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+
+    <ItemGroup>
+      <Compile Remove="$(_ReelUsSupabaseConfigFile)" />
+      <Compile Include="$(_ReelUsSupabaseConfigFile)" />
+      <FileWrites Include="$(_ReelUsSupabaseConfigFile)" />
+    </ItemGroup>
+  </Target>
+</Project>

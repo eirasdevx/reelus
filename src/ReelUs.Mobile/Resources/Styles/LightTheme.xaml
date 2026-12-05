@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<!--
+    Revelado CLARO: la desechable sobre fondo de estudio. Blancos y grises para
+    el papel, el amarillo del cartón, el rojo de la banda y el negro como tinta.
+    El amarillo solo vale como relleno: sobre blanco no se lee, así que el
+    acento escrito usa su versión tostada (YellowInk).
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ReelUs.Mobile.Resources.Styles.LightTheme">
+
+    <Color x:Key="Bg">#F2F2F1</Color>
+    <Color x:Key="Panel">#FFFFFF</Color>
+    <Color x:Key="CardBg">#EBEAE7</Color>
+    <Color x:Key="Line">#D6D4CF</Color>
+
+    <Color x:Key="Ink">#16130F</Color>
+    <Color x:Key="Muted">#625C57</Color>
+
+    <Color x:Key="Yellow">#FFB81C</Color>
+    <Color x:Key="YellowInk">#8A5600</Color>
+    <Color x:Key="OnYellow">#16130F</Color>
+    <Color x:Key="Amber">#A9560A</Color>
+    <Color x:Key="Orange">#D1400E</Color>
+    <Color x:Key="Red">#E4002B</Color>
+    <Color x:Key="BrandRed">#E4002B</Color>
+
+    <Color x:Key="TintYellow">#3DFFB81C</Color>
+    <Color x:Key="TintAmber">#1FA9560A</Color>
+    <Color x:Key="TintRed">#1AE4002B</Color>
+    <Color x:Key="TintMuted">#1F625C57</Color>
+
+    <Color x:Key="Sprocket">#CFCCC5</Color>
+
+    <!-- Pinceles para Stroke/Background (no aceptan Color por DynamicResource). -->
+    <SolidColorBrush x:Key="LineBrush" Color="#D6D4CF" />
+    <SolidColorBrush x:Key="InkBrush" Color="#16130F" />
+    <SolidColorBrush x:Key="MutedBrush" Color="#625C57" />
+    <SolidColorBrush x:Key="YellowBrush" Color="#FFB81C" />
+    <SolidColorBrush x:Key="YellowInkBrush" Color="#8A5600" />
+    <SolidColorBrush x:Key="AmberBrush" Color="#A9560A" />
+    <SolidColorBrush x:Key="RedBrush" Color="#E4002B" />
+
+    <LinearGradientBrush x:Key="BandBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#FFB81C" Offset="0" />
+        <GradientStop Color="#FFB81C" Offset="0.58" />
+        <GradientStop Color="#E4002B" Offset="0.58" />
+        <GradientStop Color="#E4002B" Offset="1" />
+    </LinearGradientBrush>
+</ResourceDictionary>

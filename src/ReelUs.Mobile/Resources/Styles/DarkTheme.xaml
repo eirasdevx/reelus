@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<!--
+    Revelado OSCURO: el laboratorio. Mismos nombres que LightTheme.xaml; App
+    intercambia un diccionario por otro y todo lo que usa DynamicResource se
+    repinta sin recrear páginas (equivale a las variables CSS de Carretazo).
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ReelUs.Mobile.Resources.Styles.DarkTheme">
+
+    <Color x:Key="Bg">#131010</Color>
+    <Color x:Key="Panel">#1D1917</Color>
+    <Color x:Key="CardBg">#241E1B</Color>
+    <Color x:Key="Line">#3A312B</Color>
+
+    <Color x:Key="Ink">#EDE2CE</Color>
+    <Color x:Key="Muted">#8B7F72</Color>
+
+    <!-- Yellow = relleno (con OnYellow encima); YellowInk = el acento escrito. -->
+    <Color x:Key="Yellow">#F2B705</Color>
+    <Color x:Key="YellowInk">#F2B705</Color>
+    <Color x:Key="OnYellow">#191412</Color>
+    <Color x:Key="Amber">#E08A1E</Color>
+    <Color x:Key="Orange">#FF8A1F</Color>
+    <Color x:Key="Red">#D0342C</Color>
+    <Color x:Key="BrandRed">#D0342C</Color>
+
+    <Color x:Key="TintYellow">#21F2B705</Color>
+    <Color x:Key="TintAmber">#1FE08A1E</Color>
+    <Color x:Key="TintRed">#1FD0342C</Color>
+    <Color x:Key="TintMuted">#1F8B7F72</Color>
+
+    <Color x:Key="Sprocket">#131010</Color>
+
+    <!-- Pinceles para Stroke/Background (no aceptan Color por DynamicResource). -->
+    <SolidColorBrush x:Key="LineBrush" Color="#3A312B" />
+    <SolidColorBrush x:Key="InkBrush" Color="#EDE2CE" />
+    <SolidColorBrush x:Key="MutedBrush" Color="#8B7F72" />
+    <SolidColorBrush x:Key="YellowBrush" Color="#F2B705" />
+    <SolidColorBrush x:Key="YellowInkBrush" Color="#F2B705" />
+    <SolidColorBrush x:Key="AmberBrush" Color="#E08A1E" />
+    <SolidColorBrush x:Key="RedBrush" Color="#D0342C" />
+
+    <!-- La banda del frontal: amarillo y rojo cortados en seco al 58 %. -->
+    <LinearGradientBrush x:Key="BandBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#F2B705" Offset="0" />
+        <GradientStop Color="#F2B705" Offset="0.58" />
+        <GradientStop Color="#D0342C" Offset="0.58" />
+        <GradientStop Color="#D0342C" Offset="1" />
+    </LinearGradientBrush>
+</ResourceDictionary>

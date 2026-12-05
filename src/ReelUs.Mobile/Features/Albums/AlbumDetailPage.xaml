@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ReelUs.Mobile.Features.Albums"
+             xmlns:g="clr-namespace:ReelUs.Mobile.Features.Gallery"
+             x:Class="ReelUs.Mobile.Features.Albums.AlbumDetailPage"
+             x:DataType="vm:AlbumDetailViewModel"
+             Title="{Binding Name}">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="12,0,12,0" RowSpacing="10">
+        <BoxView Style="{StaticResource Band}" Margin="3,4,3,0" />
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="8" Padding="3,0">
+            <Button Text="Añadir" Padding="6,12" Command="{Binding AddPhotosCommand}" />
+            <Button Grid.Column="1" Text="Renombrar" Padding="6,12" Style="{StaticResource GhostButton}" Command="{Binding RenameCommand}" />
+            <Button Grid.Column="2" Text="Eliminar" Padding="6,12" Style="{StaticResource DangerButton}" Command="{Binding DeleteCommand}" />
+        </Grid>
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Photos}" SelectionMode="None" ItemsLayout="VerticalGrid, 3">
+            <CollectionView.EmptyView>
+                <Border Style="{StaticResource EmptyCard}" Margin="3,8">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="ÁLBUM VACÍO" Style="{StaticResource DisplaySmall}" HorizontalTextAlignment="Center" />
+                        <Label Text="Pulsa «Añadir» para elegir fotos de tu galería."
+                               Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="g:PhotoItem">
+                    <Border Style="{StaticResource Thumb}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding TapCommand}" />
+                        </Border.GestureRecognizers>
+                        <Image Source="{Binding ThumbnailPath}" Aspect="AspectFill" />
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

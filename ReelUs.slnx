@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ReelUs.Api/ReelUs.Api.csproj" />
+    <Project Path="src/ReelUs.Contracts/ReelUs.Contracts.csproj" />
+    <Project Path="src/ReelUs.Core/ReelUs.Core.csproj" />
+    <Project Path="src/ReelUs.ImageWorker/ReelUs.ImageWorker.csproj" />
+    <Project Path="src/ReelUs.Mobile/ReelUs.Mobile.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ReelUs.Api.Tests/ReelUs.Api.Tests.csproj" />
+    <Project Path="tests/ReelUs.Core.Tests/ReelUs.Core.Tests.csproj" />
+    <Project Path="tests/ReelUs.Security.Tests/ReelUs.Security.Tests.csproj" />
+  </Folder>
+</Solution>

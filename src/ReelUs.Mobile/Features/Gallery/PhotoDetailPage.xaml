@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Mesa de luz: la foto siempre sobre negro; el panel de acciones sí sigue al tema. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ReelUs.Mobile.Features.Gallery"
+             x:Class="ReelUs.Mobile.Features.Gallery.PhotoDetailPage"
+             x:DataType="vm:PhotoDetailViewModel"
+             Title="Foto"
+             BackgroundColor="{StaticResource Scrim}">
+
+    <Grid RowDefinitions="*,Auto">
+        <Image Source="{Binding ImagePath}" Aspect="AspectFit" Margin="8"
+               SemanticProperties.Description="Fotografía a pantalla completa" />
+
+        <VerticalStackLayout Grid.Row="1" Spacing="0" BackgroundColor="{DynamicResource Bg}">
+            <BoxView Style="{StaticResource Band}" CornerRadius="0" />
+            <VerticalStackLayout Padding="16,14,16,24" Spacing="10">
+                <Label Text="{Binding Taken}" Style="{StaticResource DisplaySmall}" />
+                <Label Text="{Binding Details}" Style="{StaticResource Mono}" />
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8" Margin="0,6,0,0">
+                    <Button Text="Compartir" Style="{StaticResource GhostButton}" Padding="6,12" Command="{Binding ShareCommand}" />
+                    <Button Grid.Column="1" Text="Exportar" Style="{StaticResource GhostButton}" Padding="6,12" Command="{Binding ExportCommand}" />
+                    <Button Grid.Column="2" Text="Álbum" Style="{StaticResource GhostButton}" Padding="6,12" Command="{Binding AddToAlbumCommand}" />
+                </Grid>
+                <Button Text="Compartir en álbum de amigos" Command="{Binding ShareToAlbumCommand}" />
+                <Button Text="Eliminar" Style="{StaticResource DangerButton}" Command="{Binding DeleteCommand}" />
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

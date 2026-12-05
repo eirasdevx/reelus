@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<!--
+    Colores FIJOS, que no cambian de tema. Los que sí cambian viven en
+    LightTheme.xaml / DarkTheme.xaml y se usan con DynamicResource.
+
+    El visor tampoco cambia de tema: la pantalla de disparo es el interior de
+    una cámara, negra, con el fotograma como única luz. Sobre una foto manda
+    siempre el negro (mesa de luz).
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <Color x:Key="VisorBg">#0C0A09</Color>
+    <Color x:Key="VisorChrome">#151110</Color>
+    <Color x:Key="VisorInk">#EDE2CE</Color>
+    <Color x:Key="VisorMuted">#8B7F72</Color>
+    <Color x:Key="VisorLine">#29EDE2CE</Color>
+    <Color x:Key="VisorYellow">#F2B705</Color>
+    <Color x:Key="VisorAmber">#E08A1E</Color>
+    <Color x:Key="VisorOrange">#FF8A1F</Color>
+    <Color x:Key="VisorRed">#D0342C</Color>
+    <Color x:Key="VisorRedSoft">#73D0342C</Color>
+    <Color x:Key="VisorOff">#4A2320</Color>
+    <Color x:Key="OverPhoto">#B8131010</Color>
+    <Color x:Key="Scrim">#F5080605</Color>
+
+    <!-- El cartón de la caja lleva siempre tinta negra, en los dos temas. -->
+    <Color x:Key="BoxInk">#16130F</Color>
+    <Color x:Key="BoxInkSoft">#B816130F</Color>
+    <Color x:Key="BoxEdge">#2E16130F</Color>
+
+    <!-- Requeridos por los recursos de plataforma de MAUI (no borrar). -->
+    <Color x:Key="Primary">#F2B705</Color>
+    <Color x:Key="White">#FFFFFF</Color>
+    <Color x:Key="Black">#000000</Color>
+</ResourceDictionary>

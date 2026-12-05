@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ReelUs.Mobile.Features.SharedAlbums"
+             xmlns:c="clr-namespace:ReelUs.Mobile.Controls"
+             x:Class="ReelUs.Mobile.Features.SharedAlbums.SharedAlbumsPage"
+             x:DataType="vm:SharedAlbumsViewModel"
+             Title="Carretes">
+
+    <RefreshView Command="{Binding LoadCommand}" IsRefreshing="{Binding IsBusy}">
+        <CollectionView ItemsSource="{Binding Albums}" SelectionMode="None" Margin="16,0">
+            <CollectionView.Header>
+                <VerticalStackLayout Spacing="12" Padding="0,4,0,8">
+                    <c:BrandHeader Kicker="{Binding Greeting}" Title="Tus carretes" />
+
+                    <!-- Crear es lo normal; unirse es lo que se hace con un código en la mano. -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Border BackgroundColor="{DynamicResource Yellow}" Stroke="{DynamicResource YellowBrush}"
+                                StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="15,15,15,14"
+                                SemanticProperties.Description="Nuevo carrete">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding CreateCommand}" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="+" Style="{StaticResource DisplayLarge}" TextColor="{StaticResource BoxInk}" />
+                                <Label Text="NUEVO CARRETE" Style="{StaticResource DisplaySmall}" FontSize="15" TextColor="{StaticResource BoxInk}" />
+                                <Label Text="Y pasas el código" Style="{StaticResource Mono}" FontSize="10" TextColor="{StaticResource BoxInkSoft}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource Card}" Padding="15,15,15,14"
+                                SemanticProperties.Description="Unirme con un código">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding JoinCommand}" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="#" Style="{StaticResource DisplayLarge}" TextColor="{DynamicResource YellowInk}" />
+                                <Label Text="UNIRME" Style="{StaticResource DisplaySmall}" FontSize="15" />
+                                <Label Text="Con un código de 6" Style="{StaticResource Mono}" FontSize="10" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <Border Style="{StaticResource NoticeCard}" IsVisible="{Binding IsOffline}">
+                        <Label Text="Sin conexión. Los carretes compartidos necesitan internet; tu cámara, galería y álbumes locales siguen funcionando."
+                               Style="{StaticResource ErrorText}" />
+                    </Border>
+                    <Border Style="{StaticResource AlertCard}" IsVisible="{Binding HasError}">
+                        <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" />
+                    </Border>
+
+                    <c:SectionHeader Text="Con tu gente" />
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <CollectionView.EmptyView>
+                <Border Style="{StaticResource EmptyCard}" Margin="0,8">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="NADA EN LA MOCHILA" Style="{StaticResource DisplaySmall}" HorizontalTextAlignment="Center" />
+                        <Label Text="Carga tu primer carrete, ponle fecha de revelado y pasa el código a tu gente. Hasta esa fecha nadie ve nada."
+                               Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:SharedAlbumItem">
+                    <Border Style="{StaticResource Card}" Padding="0" Margin="0,7">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsDeleted}" Value="True">
+                                <Setter Property="Opacity" Value="0.72" />
+                                <Setter Property="Stroke" Value="{DynamicResource RedBrush}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding TapCommand}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="0">
+                            <!-- El filo de color dice el estado antes de leer el distintivo. -->
+                            <BoxView HeightRequest="4" Color="{DynamicResource Line}">
+                                <BoxView.Triggers>
+                                    <DataTrigger TargetType="BoxView" Binding="{Binding IsRevealed}" Value="True">
+                                        <Setter Property="Color" Value="{DynamicResource Yellow}" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="BoxView" Binding="{Binding IsWaiting}" Value="True">
+                                        <Setter Property="Color" Value="{DynamicResource Amber}" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="BoxView" Binding="{Binding IsDeleted}" Value="True">
+                                        <Setter Property="Color" Value="{DynamicResource Red}" />
+                                    </DataTrigger>
+                                </BoxView.Triggers>
+                            </BoxView>
+                            <c:SprocketStrip />
+                            <VerticalStackLayout Padding="18,14,18,15" Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <Label Text="{Binding Name}" Style="{StaticResource DisplaySmall}" LineBreakMode="TailTruncation" VerticalOptions="Center" />
+                                    <Border Grid.Column="1" Style="{StaticResource Badge}">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding IsRevealed}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{DynamicResource TintYellow}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Border" Binding="{Binding IsWaiting}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{DynamicResource TintAmber}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Border" Binding="{Binding IsDeleted}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{DynamicResource TintRed}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Label Text="{Binding Badge}" Style="{StaticResource BadgeText}" />
+                                    </Border>
+                                </Grid>
+                                <Label Style="{StaticResource Mono}">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding Code}" />
+                                            <Span Text="   " />
+                                            <Span Text="{Binding Meta}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+
+                                <!-- Cuánto carrete te queda A TI: es lo que decide si entras a disparar. -->
+                                <VerticalStackLayout Spacing="6" IsVisible="{Binding IsAlive}">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Label Text="TU CARRETE" Style="{StaticResource BadgeText}" TextColor="{DynamicResource Muted}" />
+                                        <Label Grid.Column="1" Text="{Binding Remaining}" Style="{StaticResource BadgeText}" TextColor="{DynamicResource YellowInk}" />
+                                    </Grid>
+                                    <ProgressBar Progress="{Binding Progress}" ProgressColor="{DynamicResource Yellow}" HeightRequest="5" />
+                                </VerticalStackLayout>
+
+                                <Label Text="{Binding RevealText}" Style="{StaticResource Caption}" FontSize="12">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsWaiting}" Value="True">
+                                            <Setter Property="TextColor" Value="{DynamicResource Amber}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsDeleted}" Value="True">
+                                            <Setter Property="TextColor" Value="{DynamicResource Red}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.Footer>
+                <VerticalStackLayout Padding="0,8,0,24">
+                    <Button Text="Ver más carretes" Style="{StaticResource GhostButton}" Command="{Binding MoreCommand}" IsVisible="{Binding HasMore}" />
+                </VerticalStackLayout>
+            </CollectionView.Footer>
+        </CollectionView>
+    </RefreshView>
+</ContentPage>

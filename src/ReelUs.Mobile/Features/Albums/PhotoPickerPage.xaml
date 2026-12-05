@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ReelUs.Mobile.Features.Albums"
+             xmlns:g="clr-namespace:ReelUs.Mobile.Features.Gallery"
+             x:Class="ReelUs.Mobile.Features.Albums.PhotoPickerPage"
+             x:DataType="vm:PhotoPickerViewModel"
+             Title="Elegir fotos">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="12,0">
+        <BoxView Style="{StaticResource Band}" Margin="3,4,3,10" />
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Photos}" SelectionMode="None" ItemsLayout="VerticalGrid, 3">
+            <CollectionView.EmptyView>
+                <Border Style="{StaticResource EmptyCard}" Margin="3,8">
+                    <Label Text="No hay fotos en tu galería." Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
+                </Border>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="g:PhotoItem">
+                    <Border Style="{StaticResource Thumb}">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                <Setter Property="Stroke" Value="{DynamicResource YellowBrush}" />
+                                <Setter Property="StrokeThickness" Value="3" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding TapCommand}" />
+                        </Border.GestureRecognizers>
+                        <Image Source="{Binding ThumbnailPath}" Aspect="AspectFill" />
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <VerticalStackLayout Grid.Row="2" Padding="3,12,3,20" Spacing="8">
+            <Label Text="{Binding Progress}" Style="{StaticResource Mono}" HorizontalTextAlignment="Center" />
+            <Button Text="{Binding ActionText}" Command="{Binding ConfirmCommand}" IsEnabled="{Binding IsNotBusy}" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

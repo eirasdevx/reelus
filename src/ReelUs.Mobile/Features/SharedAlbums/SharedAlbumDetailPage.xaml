@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ReelUs.Mobile.Features.SharedAlbums"
+             x:Class="ReelUs.Mobile.Features.SharedAlbums.SharedAlbumDetailPage"
+             x:DataType="vm:SharedAlbumDetailViewModel"
+             Title="{Binding Name}">
+
+    <RefreshView Command="{Binding LoadCommand}" IsRefreshing="{Binding IsBusy}">
+        <CollectionView ItemsSource="{Binding Photos}" SelectionMode="None" ItemsLayout="VerticalGrid, 3" Margin="12,0">
+            <CollectionView.Header>
+                <VerticalStackLayout Padding="3,4,3,10" Spacing="10">
+                    <BoxView Style="{StaticResource Band}" />
+
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <Label Style="{StaticResource DisplaySmall}" VerticalOptions="Center">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="#" TextColor="{DynamicResource YellowInk}" />
+                                            <Span Text="{Binding Code}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <Border Grid.Column="1" Style="{StaticResource Badge}">
+                                    <Label Text="{Binding Badge}" Style="{StaticResource BadgeText}" />
+                                </Border>
+                            </Grid>
+                            <Label Text="{Binding Subtitle}" Style="{StaticResource Mono}" />
+                            <Label Text="{Binding RevealText}" Style="{StaticResource Caption}" FontSize="12" />
+                            <VerticalStackLayout Spacing="6" IsVisible="{Binding IsAlive}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="TU CARRETE" Style="{StaticResource BadgeText}" TextColor="{DynamicResource Muted}" />
+                                    <Label Grid.Column="1" Text="{Binding Remaining}" Style="{StaticResource BadgeText}" TextColor="{DynamicResource YellowInk}" />
+                                </Grid>
+                                <ProgressBar Progress="{Binding Progress}" ProgressColor="{DynamicResource Yellow}" HeightRequest="5" />
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Style="{StaticResource AlertCard}" IsVisible="{Binding HasError}">
+                        <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" />
+                    </Border>
+
+                    <!-- Carrete vivo -->
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8" IsVisible="{Binding IsAlive}">
+                        <Button Text="Añadir" Padding="6,12" Command="{Binding AddPhotosCommand}" IsEnabled="{Binding CanShoot}" />
+                        <Button Grid.Column="1" Text="Gente" Padding="6,12" Style="{StaticResource GhostButton}" Command="{Binding PeopleCommand}" />
+                        <Button Grid.Column="2" Text="Código" Padding="6,12" Style="{StaticResource GhostButton}" Command="{Binding ShareCodeCommand}" />
+                    </Grid>
+                    <Button Text="Revelar ahora" Style="{StaticResource GhostButton}" Command="{Binding RevealCommand}" IsVisible="{Binding CanReveal}" />
+
+                    <!-- Carrete eliminado: solo queda quitarlo de la lista -->
+                    <Border Style="{StaticResource AlertCard}" IsVisible="{Binding IsDeleted}">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="Quien lo creó lo eliminó. Sus fotos ya no existen." Style="{StaticResource ErrorText}" />
+                            <Button Text="Quitar de mi lista" Style="{StaticResource GhostButton}" Command="{Binding ForgetCommand}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <CollectionView.EmptyView>
+                <Border Style="{StaticResource EmptyCard}" Margin="3,8" IsVisible="{Binding IsAlive}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="CARRETE SIN ESTRENAR" Style="{StaticResource DisplaySmall}" HorizontalTextAlignment="Center" />
+                        <Label Text="Todavía no hay disparos. Sé el primero."
+                               Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:SharedPhotoItem">
+                    <Border Style="{StaticResource Thumb}" SemanticProperties.Description="{Binding Uploader}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding TapCommand}" />
+                        </Border.GestureRecognizers>
+                        <Grid>
+                            <!-- Boca abajo: lo que aún no se ha revelado -->
+                            <VerticalStackLayout VerticalOptions="Center" Spacing="2" IsVisible="{Binding IsLocked}">
+                                <Label Text="?" Style="{StaticResource DisplayLarge}" TextColor="{DynamicResource Muted}" HorizontalTextAlignment="Center" />
+                                <Label Text="POR REVELAR" Style="{StaticResource BadgeText}" FontSize="8" TextColor="{DynamicResource Muted}" HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                            <Image Source="{Binding ThumbnailPath}" Aspect="AspectFill" />
+                            <Border BackgroundColor="{StaticResource OverPhoto}" StrokeShape="RoundRectangle 3" Padding="5,2"
+                                    HorizontalOptions="Start" VerticalOptions="End" Margin="4">
+                                <Label Text="{Binding Frame}" Style="{StaticResource VisorText}" FontSize="9" TextColor="{StaticResource VisorOrange}" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.Footer>
+                <VerticalStackLayout Padding="3,10,3,24" Spacing="8">
+                    <Button Text="Ver más fotos" Style="{StaticResource GhostButton}" Command="{Binding MoreCommand}" IsVisible="{Binding HasMore}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding CanManage}">
+                        <Button Text="Renombrar" Style="{StaticResource GhostButton}" Command="{Binding RenameCommand}" />
+                        <Button Grid.Column="1" Text="Eliminar" Style="{StaticResource DangerButton}" Command="{Binding DeleteCommand}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </CollectionView.Footer>
+        </CollectionView>
+    </RefreshView>
+</ContentPage>

@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<!--
+    Lenguaje visual heredado de Carretazo: cartón amarillo, banda roja, tinta
+    negra, rótulos monoespaciados en versalitas y titulares "black".
+
+    Los colores que cambian con el tema se leen SIEMPRE con DynamicResource
+    (ver LightTheme.xaml / DarkTheme.xaml); los fijos, con StaticResource
+    (Colors.xaml).
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- ===== Estilos implícitos ===== -->
+    <Style TargetType="Page" ApplyToDerivedTypes="True">
+        <Setter Property="BackgroundColor" Value="{DynamicResource Bg}" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <!-- .NET 10 dibuja de borde a borde en Android: sin esto el contenido se mete bajo la barra
+         de estado y la de navegación. El fondo de la página sigue llenando la pantalla entera.
+         (Repite los valores de Page: solo se aplica un estilo implícito por control.) -->
+    <Style TargetType="ContentPage" ApplyToDerivedTypes="True">
+        <Setter Property="BackgroundColor" Value="{DynamicResource Bg}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="SafeAreaEdges" Value="Container" />
+    </Style>
+
+    <Style TargetType="Shell" ApplyToDerivedTypes="True">
+        <Setter Property="Shell.BackgroundColor" Value="{DynamicResource Bg}" />
+        <Setter Property="Shell.ForegroundColor" Value="{DynamicResource Ink}" />
+        <Setter Property="Shell.TitleColor" Value="{DynamicResource Ink}" />
+        <Setter Property="Shell.DisabledColor" Value="{DynamicResource Muted}" />
+        <Setter Property="Shell.UnselectedColor" Value="{DynamicResource Muted}" />
+        <Setter Property="Shell.NavBarHasShadow" Value="False" />
+        <Setter Property="Shell.TabBarBackgroundColor" Value="{DynamicResource Panel}" />
+        <Setter Property="Shell.TabBarForegroundColor" Value="{DynamicResource YellowInk}" />
+        <Setter Property="Shell.TabBarTitleColor" Value="{DynamicResource YellowInk}" />
+        <Setter Property="Shell.TabBarUnselectedColor" Value="{DynamicResource Muted}" />
+    </Style>
+
+    <Style TargetType="NavigationPage">
+        <Setter Property="BarBackgroundColor" Value="{DynamicResource Bg}" />
+        <Setter Property="BarTextColor" Value="{DynamicResource Ink}" />
+    </Style>
+
+    <Style TargetType="Label">
+        <Setter Property="TextColor" Value="{DynamicResource Ink}" />
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="15" />
+    </Style>
+
+    <!-- Btn "solid": relleno amarillo, tinta negra, mayúsculas en display. -->
+    <Style TargetType="Button">
+        <Setter Property="TextColor" Value="{DynamicResource OnYellow}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource Yellow}" />
+        <Setter Property="BorderColor" Value="{DynamicResource Yellow}" />
+        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="FontFamily" Value="{OnPlatform Default='Arial Black', Android='sans-serif-black', iOS='HelveticaNeue-CondensedBlack', MacCatalyst='HelveticaNeue-CondensedBlack'}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="CharacterSpacing" Value="0.8" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="Padding" Value="20,14" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="0.4" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="Scale" Value="0.96" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <!-- Los campos son de 16 como mínimo: por debajo, iOS hace zoom al enfocar.
+         El borde lo pone el Border "Field" que los envuelve. -->
+    <Style TargetType="Entry">
+        <Setter Property="TextColor" Value="{DynamicResource Ink}" />
+        <Setter Property="PlaceholderColor" Value="{DynamicResource Muted}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="FontFamily" Value="{OnPlatform Default=Consolas, Android=monospace, iOS=Menlo, MacCatalyst=Menlo}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="MinimumHeightRequest" Value="46" />
+    </Style>
+
+    <!-- El resto de campos, con los mismos colores del tema. Sin esto toman los del sistema,
+         que no siempre coinciden con el tema elegido en la app (texto claro sobre papel claro). -->
+    <Style TargetType="Editor">
+        <Setter Property="TextColor" Value="{DynamicResource Ink}" />
+        <Setter Property="PlaceholderColor" Value="{DynamicResource Muted}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="FontSize" Value="16" />
+    </Style>
+
+    <Style TargetType="SearchBar">
+        <Setter Property="TextColor" Value="{DynamicResource Ink}" />
+        <Setter Property="PlaceholderColor" Value="{DynamicResource Muted}" />
+        <Setter Property="CancelButtonColor" Value="{DynamicResource Muted}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="FontSize" Value="16" />
+    </Style>
+
+    <Style TargetType="Picker">
+        <Setter Property="TextColor" Value="{DynamicResource Ink}" />
+        <Setter Property="TitleColor" Value="{DynamicResource Muted}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="MinimumHeightRequest" Value="46" />
+    </Style>
+
+    <Style TargetType="DatePicker">
+        <Setter Property="TextColor" Value="{DynamicResource Ink}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="MinimumHeightRequest" Value="46" />
+    </Style>
+
+    <Style TargetType="TimePicker">
+        <Setter Property="TextColor" Value="{DynamicResource Ink}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="MinimumHeightRequest" Value="46" />
+    </Style>
+
+    <Style TargetType="CheckBox">
+        <Setter Property="Color" Value="{DynamicResource YellowInk}" />
+    </Style>
+
+    <Style TargetType="RadioButton">
+        <Setter Property="TextColor" Value="{DynamicResource Ink}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+    </Style>
+
+    <Style TargetType="ProgressBar">
+        <Setter Property="ProgressColor" Value="{DynamicResource Yellow}" />
+    </Style>
+
+    <Style TargetType="Switch">
+        <Setter Property="OnColor" Value="{DynamicResource Yellow}" />
+        <Setter Property="ThumbColor" Value="{DynamicResource Ink}" />
+    </Style>
+
+    <!-- Fuera del visor sigue al tema; la cámara fija sus propios colores Visor*. -->
+    <Style TargetType="Slider">
+        <Setter Property="MinimumTrackColor" Value="{DynamicResource Yellow}" />
+        <Setter Property="MaximumTrackColor" Value="{DynamicResource Line}" />
+        <Setter Property="ThumbColor" Value="{DynamicResource Yellow}" />
+    </Style>
+
+    <Style TargetType="ActivityIndicator">
+        <Setter Property="Color" Value="{DynamicResource Muted}" />
+    </Style>
+
+    <Style TargetType="RefreshView">
+        <Setter Property="RefreshColor" Value="{DynamicResource YellowInk}" />
+    </Style>
+
+    <Style TargetType="Border">
+        <Setter Property="Stroke" Value="Transparent" />
+        <Setter Property="StrokeThickness" Value="0" />
+    </Style>
+
+    <!-- ===== Tipografía ===== -->
+
+    <!-- Titular de pantalla (Header de Carretazo). -->
+    <Style x:Key="Display" TargetType="Label">
+        <Setter Property="FontFamily" Value="{OnPlatform Default='Arial Black', Android='sans-serif-black', iOS='HelveticaNeue-CondensedBlack', MacCatalyst='HelveticaNeue-CondensedBlack'}" />
+        <Setter Property="FontSize" Value="21" />
+        <Setter Property="TextColor" Value="{DynamicResource Ink}" />
+    </Style>
+
+    <Style x:Key="DisplayLarge" TargetType="Label" BasedOn="{StaticResource Display}">
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="CharacterSpacing" Value="-0.4" />
+    </Style>
+
+    <Style x:Key="DisplaySmall" TargetType="Label" BasedOn="{StaticResource Display}">
+        <Setter Property="FontSize" Value="17" />
+    </Style>
+
+    <!-- Texto monoespaciado sin más: códigos, contadores, metadatos. -->
+    <Style x:Key="Mono" TargetType="Label">
+        <Setter Property="FontFamily" Value="{OnPlatform Default=Consolas, Android=monospace, iOS=Menlo, MacCatalyst=Menlo}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="TextColor" Value="{DynamicResource Muted}" />
+    </Style>
+
+    <!-- Rótulo de sección: versalitas monoespaciadas en ámbar. -->
+    <Style x:Key="Rotulo" TargetType="Label" BasedOn="{StaticResource Mono}">
+        <Setter Property="CharacterSpacing" Value="1.8" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+        <Setter Property="TextColor" Value="{DynamicResource Amber}" />
+    </Style>
+
+    <!-- Etiqueta de campo (Field): versalitas en gris. -->
+    <Style x:Key="FieldLabel" TargetType="Label" BasedOn="{StaticResource Rotulo}">
+        <Setter Property="CharacterSpacing" Value="1.5" />
+        <Setter Property="TextColor" Value="{DynamicResource Muted}" />
+    </Style>
+
+    <Style x:Key="Caption" TargetType="Label">
+        <Setter Property="TextColor" Value="{DynamicResource Muted}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="LineHeight" Value="1.25" />
+    </Style>
+
+    <Style x:Key="Strong" TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="15" />
+    </Style>
+
+    <Style x:Key="ErrorText" TargetType="Label">
+        <Setter Property="TextColor" Value="{DynamicResource Ink}" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <Style x:Key="BadgeText" TargetType="Label" BasedOn="{StaticResource Mono}">
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="CharacterSpacing" Value="1" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+    </Style>
+
+    <!-- ===== Botones ===== -->
+
+    <Style x:Key="GhostButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{DynamicResource Panel}" />
+        <Setter Property="TextColor" Value="{DynamicResource Ink}" />
+        <Setter Property="BorderColor" Value="{DynamicResource Line}" />
+    </Style>
+
+    <!-- El rojo de "esto no se deshace", no el de la banda. -->
+    <Style x:Key="DangerButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{DynamicResource Red}" />
+        <Setter Property="TextColor" Value="White" />
+        <Setter Property="BorderColor" Value="{DynamicResource Red}" />
+    </Style>
+
+    <Style x:Key="SmallGhostButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="MinimumHeightRequest" Value="36" />
+    </Style>
+
+    <Style x:Key="SmallDangerButton" TargetType="Button" BasedOn="{StaticResource DangerButton}">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="MinimumHeightRequest" Value="36" />
+    </Style>
+
+    <!-- Enlace de texto: acciones secundarias sin peso de botón. -->
+    <Style x:Key="LinkButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="BorderColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{DynamicResource YellowInk}" />
+        <Setter Property="FontFamily" Value="{OnPlatform Default=Consolas, Android=monospace, iOS=Menlo, MacCatalyst=Menlo}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="CharacterSpacing" Value="0.6" />
+        <Setter Property="TextTransform" Value="None" />
+        <Setter Property="Padding" Value="8,8" />
+        <Setter Property="MinimumHeightRequest" Value="40" />
+    </Style>
+
+    <!-- Botón cuadrado de icono sobre el visor (flash, girar). -->
+    <Style x:Key="VisorIconButton" TargetType="ImageButton">
+        <Setter Property="BackgroundColor" Value="{StaticResource OverPhoto}" />
+        <Setter Property="BorderColor" Value="{StaticResource VisorLine}" />
+        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="WidthRequest" Value="40" />
+        <Setter Property="HeightRequest" Value="40" />
+        <Setter Property="Padding" Value="9" />
+    </Style>
+
+    <!-- ===== Bloques ===== -->
+
+    <!-- Card: panel con filo, radio 8. -->
+    <Style x:Key="Card" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{DynamicResource Panel}" />
+        <Setter Property="Stroke" Value="{DynamicResource LineBrush}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <!-- Estado vacío: borde discontinuo, como "NADA EN LA MOCHILA". -->
+    <Style x:Key="EmptyCard" TargetType="Border" BasedOn="{StaticResource Card}">
+        <Setter Property="StrokeDashArray" Value="4,3" />
+        <Setter Property="Padding" Value="24,32" />
+    </Style>
+
+    <!-- Aviso de error: tinte rojo y filo rojo. -->
+    <Style x:Key="AlertCard" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{DynamicResource TintRed}" />
+        <Setter Property="Stroke" Value="{DynamicResource RedBrush}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 4" />
+        <Setter Property="Padding" Value="14,12" />
+    </Style>
+
+    <!-- Aviso informativo (sin conexión, esperando): tinte ámbar. -->
+    <Style x:Key="NoticeCard" TargetType="Border" BasedOn="{StaticResource AlertCard}">
+        <Setter Property="BackgroundColor" Value="{DynamicResource TintAmber}" />
+        <Setter Property="Stroke" Value="{DynamicResource AmberBrush}" />
+    </Style>
+
+    <!-- Contenedor de un Entry: fondo de página, filo y radio 4. -->
+    <Style x:Key="Field" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{DynamicResource Bg}" />
+        <Setter Property="Stroke" Value="{DynamicResource LineBrush}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 4" />
+        <Setter Property="Padding" Value="10,0" />
+    </Style>
+
+    <Style x:Key="Badge" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 3" />
+        <Setter Property="Padding" Value="9,5" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource TintMuted}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- Filtro segmentado (Todos / Locales / Compartidos): el activo se rellena de tinta. -->
+    <Style x:Key="FilterChip" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 999" />
+        <Setter Property="Stroke" Value="{DynamicResource LineBrush}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="Padding" Value="6,8" />
+    </Style>
+
+    <Style x:Key="FilterChipText" TargetType="Label" BasedOn="{StaticResource Mono}">
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="CharacterSpacing" Value="1.2" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="TextColor" Value="{DynamicResource Ink}" />
+    </Style>
+
+    <!-- Miniatura de foto en rejilla. -->
+    <Style x:Key="Thumb" TargetType="Border">
+        <Setter Property="Margin" Value="3" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource CardBg}" />
+        <Setter Property="Stroke" Value="{DynamicResource LineBrush}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 4" />
+        <Setter Property="HeightRequest" Value="118" />
+    </Style>
+
+    <!-- Opción seleccionable (tema, etc.): se enciende en amarillo. -->
+    <Style x:Key="OptionTile" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{DynamicResource Bg}" />
+        <Setter Property="Stroke" Value="{DynamicResource LineBrush}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 5" />
+        <Setter Property="Padding" Value="10,12" />
+    </Style>
+
+    <!-- La banda del frontal, bajo cada cabecera. -->
+    <Style x:Key="Band" TargetType="BoxView">
+        <Setter Property="HeightRequest" Value="4" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Background" Value="{DynamicResource BandBrush}" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+    </Style>
+
+    <Style x:Key="BandThin" TargetType="BoxView" BasedOn="{StaticResource Band}">
+        <Setter Property="HeightRequest" Value="2" />
+        <Setter Property="CornerRadius" Value="1" />
+        <Setter Property="Opacity" Value="0.5" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- Separador fino. -->
+    <Style x:Key="Rule" TargetType="BoxView">
+        <Setter Property="HeightRequest" Value="1" />
+        <Setter Property="Color" Value="{DynamicResource Line}" />
+    </Style>
+
+    <!-- ===== Visor (siempre negro) ===== -->
+
+    <Style x:Key="VisorChip" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="Stroke" Value="{StaticResource VisorLine}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 999" />
+        <Setter Property="Padding" Value="12,7" />
+    </Style>
+
+    <Style x:Key="VisorText" TargetType="Label">
+        <Setter Property="FontFamily" Value="{OnPlatform Default=Consolas, Android=monospace, iOS=Menlo, MacCatalyst=Menlo}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="CharacterSpacing" Value="1.2" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+        <Setter Property="TextColor" Value="{StaticResource VisorInk}" />
+    </Style>
+
+    <Style x:Key="VisorMutedText" TargetType="Label" BasedOn="{StaticResource VisorText}">
+        <Setter Property="TextColor" Value="{StaticResource VisorMuted}" />
+    </Style>
+
+    <Style x:Key="VisorButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{StaticResource VisorInk}" />
+        <Setter Property="BorderColor" Value="{StaticResource VisorLine}" />
+    </Style>
+
+    <Style x:Key="VisorPrimaryButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{StaticResource VisorYellow}" />
+        <Setter Property="TextColor" Value="{StaticResource VisorBg}" />
+        <Setter Property="BorderColor" Value="{StaticResource VisorYellow}" />
+    </Style>
+</ResourceDictionary>

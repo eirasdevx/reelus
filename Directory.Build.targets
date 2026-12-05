@@ -1,0 +1,9 @@
+<Project>
+  <!-- The AWS SDK ships optional Roslyn analyzers that are not needed (and are blocked by some
+       Windows App Control policies). Removing them has no runtime effect. -->
+  <Target Name="RemoveAwsSdkAnalyzers" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="$([System.String]::Copy('%(Analyzer.Filename)').StartsWith('AWSSDK')) Or '%(Analyzer.Filename)' == 'SharedAnalysisCode'" />
+    </ItemGroup>
+  </Target>
+</Project>

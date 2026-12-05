@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    El visor NO cambia de tema: es el interior de una cámara, negro, con el fotograma como
+    única luz. Por eso aquí todo usa los colores fijos Visor*.
+
+    Distribución (de arriba abajo):
+      · barra: flash · película activa y qué hace · girar cámara
+      · visor a todo lo que dé, con el zoom en pastillas encima (y pellizco)
+      · carrusel de películas: lo que más se cambia, a un toque
+      · disparador, con la galería a la izquierda y FX (objetivo, estilo, intensidad) a la derecha
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:cam="clr-namespace:CommunityToolkit.Maui.Views;assembly=CommunityToolkit.Maui.Camera"
+             xmlns:vm="clr-namespace:ReelUs.Mobile.Features.Camera"
+             xmlns:c="clr-namespace:ReelUs.Mobile.Controls"
+             x:Class="ReelUs.Mobile.Features.Camera.CameraPage"
+             x:DataType="vm:CameraViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource VisorBg}">
+
+    <Grid RowDefinitions="Auto,*,Auto,Auto">
+
+        <!-- Barra superior -->
+        <Grid Grid.Row="0" Padding="14,6,14,10" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" IsVisible="{Binding IsReady}">
+            <ImageButton Style="{StaticResource VisorIconButton}"
+                         Source="{Binding FlashIcon}"
+                         Command="{Binding CycleFlashCommand}"
+                         IsVisible="{Binding IsFlashSupported}"
+                         SemanticProperties.Description="Cambiar modo de flash" />
+            <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center" VerticalOptions="Center" Spacing="2">
+                <Label Text="{Binding ActiveFilmName}" Style="{StaticResource VisorText}" FontSize="15"
+                       FontAttributes="Bold" TextColor="{StaticResource VisorYellow}" HorizontalTextAlignment="Center" />
+                <Label Text="{Binding ActiveFilmCaption}" FontSize="11" TextColor="{StaticResource VisorMuted}"
+                       HorizontalTextAlignment="Center" LineBreakMode="TailTruncation" MaxLines="1" />
+            </VerticalStackLayout>
+            <ImageButton Grid.Column="2" Style="{StaticResource VisorIconButton}"
+                         Source="ic_flip.png"
+                         Clicked="OnFlipClicked"
+                         IsVisible="{Binding CanFlip}"
+                         SemanticProperties.Description="Cambiar entre cámara frontal y trasera" />
+        </Grid>
+
+        <!-- Fotograma -->
+        <Border Grid.Row="1" Margin="8,0" StrokeShape="RoundRectangle 14" BackgroundColor="Black" StrokeThickness="0">
+            <Grid>
+                <cam:CameraView x:Name="Camera"
+                                CameraFlashMode="{Binding FlashMode}"
+                                ZoomFactor="{Binding ZoomFactor}"
+                                IsVisible="{Binding IsReady}" />
+
+                <!-- La receta en vivo: fuga de luz, viñeta y fecha (y velo de tono si no hay
+                     filtro nativo). El grano solo va en la foto revelada. -->
+                <c:ViewfinderOverlay Vignette="{Binding PreviewVignette}"
+                                     LightLeak="{Binding PreviewLightLeak}"
+                                     DateStamp="{Binding PreviewDateStamp}"
+                                     Tone="{Binding PreviewTone}"
+                                     IsVisible="{Binding IsReady}" />
+
+                <!-- Pellizco para el zoom sobre todo el visor -->
+                <BoxView Color="Transparent" IsVisible="{Binding IsZoomSupported}">
+                    <BoxView.GestureRecognizers>
+                        <PinchGestureRecognizer PinchUpdated="OnPinchUpdated" />
+                    </BoxView.GestureRecognizers>
+                </BoxView>
+
+                <!-- Lo que el visor no puede enseñar en vivo -->
+                <Border VerticalOptions="Start" HorizontalOptions="Center" Margin="0,10,0,0"
+                        BackgroundColor="{StaticResource OverPhoto}" StrokeShape="RoundRectangle 999"
+                        Stroke="{StaticResource VisorAmber}" StrokeThickness="1" Padding="10,4"
+                        IsVisible="{Binding HasPreviewHint}" InputTransparent="True">
+                    <Label Text="{Binding PreviewHint}" Style="{StaticResource VisorText}" FontSize="9"
+                           TextColor="{StaticResource VisorAmber}" />
+                </Border>
+
+                <!-- Error de captura -->
+                <Border VerticalOptions="Start" Margin="12,40,12,0" BackgroundColor="{StaticResource OverPhoto}"
+                        Stroke="{StaticResource VisorRed}" StrokeThickness="1" StrokeShape="RoundRectangle 8"
+                        Padding="10,8" IsVisible="{Binding HasError}" InputTransparent="True">
+                    <Label Text="{Binding ErrorMessage}" FontSize="12" TextColor="{StaticResource VisorInk}" />
+                </Border>
+
+                <!-- Zoom: pastillas sobre la foto -->
+                <Border VerticalOptions="End" HorizontalOptions="Center" Margin="0,0,0,12" Padding="4"
+                        BackgroundColor="{StaticResource OverPhoto}" StrokeShape="RoundRectangle 999" StrokeThickness="0"
+                        IsVisible="{Binding HasZoomOptions}">
+                    <HorizontalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding ZoomOptions}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ZoomOption">
+                                <Border WidthRequest="38" HeightRequest="38" StrokeShape="RoundRectangle 19" StrokeThickness="0"
+                                        BackgroundColor="Transparent" SemanticProperties.Description="{Binding Label}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding SelectCommand}" />
+                                    </Border.GestureRecognizers>
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="#33F2B705" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Label Text="{Binding Label}" Style="{StaticResource VisorText}" FontSize="11"
+                                           HorizontalOptions="Center" VerticalOptions="Center">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="TextColor" Value="{StaticResource VisorYellow}" />
+                                                <Setter Property="FontAttributes" Value="Bold" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </HorizontalStackLayout>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Carrusel de películas -->
+        <ScrollView x:Name="FilmScroll" Grid.Row="2" Orientation="Horizontal" HorizontalScrollBarVisibility="Never"
+                    Padding="0,12,0,4" IsVisible="{Binding IsReady}">
+            <HorizontalStackLayout x:Name="FilmStrip" Padding="14,0" Spacing="8" BindableLayout.ItemsSource="{Binding Films}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="c:SelectableOption">
+                        <Border Style="{StaticResource VisorChip}" Padding="14,9" SemanticProperties.Description="{Binding Description}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelectCommand}" />
+                            </Border.GestureRecognizers>
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource VisorYellow}" />
+                                    <Setter Property="Stroke" Value="{StaticResource VisorYellow}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Label Text="{Binding Name}" Style="{StaticResource VisorText}" FontSize="11">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                        <Setter Property="TextColor" Value="{StaticResource VisorBg}" />
+                                        <Setter Property="FontAttributes" Value="Bold" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <!-- Disparador: galería | botón rojo | FX -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto,*" Padding="24,10,24,16" IsVisible="{Binding IsReady}">
+            <Border WidthRequest="54" HeightRequest="54" StrokeShape="RoundRectangle 8" HorizontalOptions="Start"
+                    BackgroundColor="{StaticResource VisorChrome}" Stroke="{StaticResource VisorLine}" StrokeThickness="1"
+                    SemanticProperties.Description="Abrir galería">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding OpenGalleryCommand}" />
+                </Border.GestureRecognizers>
+                <Image Source="{Binding LastThumbnailPath}" Aspect="AspectFill" />
+            </Border>
+
+            <!-- Aro claro y botón rojo, como el de la desechable -->
+            <Border Grid.Column="1" WidthRequest="80" HeightRequest="80" StrokeShape="RoundRectangle 40"
+                    Stroke="{StaticResource VisorInk}" StrokeThickness="3" Padding="7" BackgroundColor="Transparent"
+                    SemanticProperties.Description="Hacer fotografía">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnShutterTapped" />
+                </Border.GestureRecognizers>
+                <Border StrokeShape="RoundRectangle 33" BackgroundColor="{StaticResource VisorRed}"
+                        Stroke="{StaticResource VisorRedSoft}" StrokeThickness="2">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsBusy}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{StaticResource VisorOff}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                </Border>
+            </Border>
+
+            <VerticalStackLayout Grid.Column="2" HorizontalOptions="End" VerticalOptions="Center" Spacing="4">
+                <Border WidthRequest="54" HeightRequest="54" StrokeShape="RoundRectangle 8" HorizontalOptions="End"
+                        BackgroundColor="{StaticResource VisorChrome}" Stroke="{StaticResource VisorLine}" StrokeThickness="1"
+                        SemanticProperties.Description="Ajustes: objetivo, estilo e intensidad">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleSettingsCommand}" />
+                    </Border.GestureRecognizers>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding ShowSettings}" Value="True">
+                            <Setter Property="Stroke" Value="{StaticResource VisorYellow}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Text="FX" Style="{StaticResource VisorText}" FontSize="16" FontAttributes="Bold"
+                           TextColor="{StaticResource VisorYellow}" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <Label Text="{Binding SettingsSummary}" Style="{StaticResource VisorMutedText}" FontSize="8"
+                       HorizontalTextAlignment="End" MaximumWidthRequest="110" LineBreakMode="TailTruncation" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- Panel FX: sube sobre el visor y se cierra con el mismo botón o con "Listo" -->
+        <Border Grid.Row="1" Grid.RowSpan="2" VerticalOptions="End" Margin="8,0,8,0" Padding="16,14,16,16"
+                BackgroundColor="{StaticResource VisorChrome}" Stroke="{StaticResource VisorLine}" StrokeThickness="1"
+                StrokeShape="RoundRectangle 16" IsVisible="{Binding ShowSettings}">
+            <VerticalStackLayout Spacing="14">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="Ajustes" Style="{StaticResource VisorText}" FontSize="12" TextColor="{StaticResource VisorYellow}"
+                           VerticalOptions="Center" />
+                    <Border Grid.Column="1" Style="{StaticResource VisorChip}" Padding="14,6">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ToggleSettingsCommand}" />
+                        </Border.GestureRecognizers>
+                        <Label Text="Listo" Style="{StaticResource VisorText}" FontSize="10" />
+                    </Border>
+                </Grid>
+
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Objetivo" Style="{StaticResource VisorMutedText}" FontSize="10" />
+                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                        <HorizontalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Lenses}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="c:SelectableOption">
+                                    <Border Style="{StaticResource VisorChip}" SemanticProperties.Description="{Binding Description}">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding SelectCommand}" />
+                                        </Border.GestureRecognizers>
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="Stroke" Value="{StaticResource VisorYellow}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Label Text="{Binding Name}" Style="{StaticResource VisorMutedText}" FontSize="10">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="TextColor" Value="{StaticResource VisorYellow}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </HorizontalStackLayout>
+                    </ScrollView>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Estilo" Style="{StaticResource VisorMutedText}" FontSize="10" />
+                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                        <HorizontalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Styles}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="c:SelectableOption">
+                                    <Border Style="{StaticResource VisorChip}" SemanticProperties.Description="{Binding Description}">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding SelectCommand}" />
+                                        </Border.GestureRecognizers>
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="Stroke" Value="{StaticResource VisorYellow}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Label Text="{Binding Name}" Style="{StaticResource VisorMutedText}" FontSize="10">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="TextColor" Value="{StaticResource VisorYellow}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </HorizontalStackLayout>
+                    </ScrollView>
+                </VerticalStackLayout>
+
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <Label Text="Intensidad" Style="{StaticResource VisorMutedText}" FontSize="10" VerticalOptions="Center" />
+                    <Slider Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding Intensity}"
+                            MinimumTrackColor="{StaticResource VisorYellow}" ThumbColor="{StaticResource VisorYellow}"
+                            MaximumTrackColor="{StaticResource VisorLine}"
+                            SemanticProperties.Description="Intensidad de los efectos" />
+                    <Label Grid.Column="2" Text="{Binding IntensityLabel}" Style="{StaticResource VisorText}" FontSize="11"
+                           VerticalOptions="Center" WidthRequest="44" HorizontalTextAlignment="End" />
+                </Grid>
+
+                <!-- Fecha en la foto: poner o no y, si se pone, en qué formato -->
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Fecha en la foto" Style="{StaticResource VisorMutedText}" FontSize="10" />
+                    <HorizontalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding DateStampModes}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="c:SelectableOption">
+                                <Border Style="{StaticResource VisorChip}" SemanticProperties.Description="{Binding Description}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding SelectCommand}" />
+                                    </Border.GestureRecognizers>
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="Stroke" Value="{StaticResource VisorYellow}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Label Text="{Binding Name}" Style="{StaticResource VisorMutedText}" FontSize="10">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="TextColor" Value="{StaticResource VisorYellow}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </HorizontalStackLayout>
+
+                    <Label Text="Formato" Style="{StaticResource VisorMutedText}" FontSize="10" IsVisible="{Binding IsDateStampOn}" />
+                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never" IsVisible="{Binding IsDateStampOn}">
+                        <HorizontalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding DateStampFormatOptions}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="c:SelectableOption">
+                                    <Border Style="{StaticResource VisorChip}" SemanticProperties.Description="{Binding Description}">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding SelectCommand}" />
+                                        </Border.GestureRecognizers>
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="Stroke" Value="{StaticResource VisorYellow}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Label Text="{Binding Name}" Style="{StaticResource VisorMutedText}" FontSize="10" FontFamily="{OnPlatform Default=Consolas, Android=monospace, iOS=Menlo, MacCatalyst=Menlo}">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="TextColor" Value="{StaticResource VisorYellow}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </HorizontalStackLayout>
+                    </ScrollView>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Permiso / disponibilidad -->
+        <VerticalStackLayout Grid.RowSpan="4" VerticalOptions="Center" Padding="32" Spacing="14"
+                             IsVisible="{Binding IsPermissionDenied}">
+            <Label Text="PERMISO DE CÁMARA" Style="{StaticResource VisorText}" FontSize="12"
+                   TextColor="{StaticResource VisorYellow}" HorizontalTextAlignment="Center" />
+            <Label Text="ReelUs solo usa la cámara para hacer tus fotos. Puedes concederlo en los ajustes del sistema."
+                   FontSize="13" TextColor="{StaticResource VisorMuted}" HorizontalTextAlignment="Center" />
+            <Button Text="Abrir ajustes" Style="{StaticResource VisorPrimaryButton}" Command="{Binding OpenSettingsCommand}" HorizontalOptions="Center" />
+            <Button Text="Reintentar" Style="{StaticResource VisorButton}" Clicked="OnRetryClicked" HorizontalOptions="Center" />
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Grid.RowSpan="4" VerticalOptions="Center" Padding="32" Spacing="14"
+                             IsVisible="{Binding IsUnavailable}">
+            <Label Text="CÁMARA NO DISPONIBLE" Style="{StaticResource VisorText}" FontSize="12"
+                   TextColor="{StaticResource VisorRed}" HorizontalTextAlignment="Center" />
+            <Label Text="No se encontró una cámara compatible o está siendo usada por otra aplicación."
+                   FontSize="13" TextColor="{StaticResource VisorMuted}" HorizontalTextAlignment="Center" />
+            <Button Text="Reintentar" Style="{StaticResource VisorButton}" Clicked="OnRetryClicked" HorizontalOptions="Center" />
+        </VerticalStackLayout>
+
+        <!-- Revelando -->
+        <Grid Grid.RowSpan="4" BackgroundColor="{StaticResource OverPhoto}" IsVisible="{Binding IsBusy}">
+            <VerticalStackLayout VerticalOptions="Center" Spacing="12">
+                <ActivityIndicator IsRunning="{Binding IsBusy}" Color="{StaticResource VisorYellow}" />
+                <Label Text="REVELANDO…" Style="{StaticResource VisorText}" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Grid>
+    </Grid>
+</ContentPage>

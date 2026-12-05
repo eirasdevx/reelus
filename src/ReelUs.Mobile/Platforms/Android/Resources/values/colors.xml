@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tema claro del sistema: el acento de diálogos y campos nativos es el amarillo tostado
+     (YellowInk), porque el amarillo puro no se lee sobre blanco. -->
+<resources>
+    <color name="colorPrimary">#222222</color>
+    <color name="colorPrimaryDark">#222222</color>
+    <color name="colorAccent">#8A5600</color>
+</resources>

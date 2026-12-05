@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Panel de carretes: los locales y los compartidos juntos. Cada uno es un bote de 35 mm:
+    cerrado, con la lengüeta asomando y los disparos que te quedan, hasta que se revela;
+    revelado, con la tira fuera y la portada.
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ReelUs.Mobile.Features.Albums"
+             xmlns:c="clr-namespace:ReelUs.Mobile.Controls"
+             x:Class="ReelUs.Mobile.Features.Albums.AlbumsPage"
+             x:DataType="vm:AlbumsViewModel"
+             Shell.NavBarIsVisible="False"
+             Title="Carretes">
+
+    <RefreshView Command="{Binding LoadCommand}" IsRefreshing="{Binding IsBusy}">
+        <CollectionView ItemsSource="{Binding Carretes}" SelectionMode="None" Margin="14,0">
+            <CollectionView.Header>
+                <VerticalStackLayout Padding="2,8,2,4" Spacing="12">
+                    <c:BrandHeader Kicker="{Binding Summary}" Title="Tus carretes" />
+
+                    <!-- Acciones: crear (local o compartido) y unirse con código -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Border BackgroundColor="{DynamicResource Yellow}" Stroke="{DynamicResource YellowBrush}"
+                                StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="14,12"
+                                SemanticProperties.Description="Nuevo carrete">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding CreateCommand}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                <Label Text="+" Style="{StaticResource DisplayLarge}" FontSize="26" TextColor="{StaticResource BoxInk}" VerticalOptions="Center" />
+                                <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                                    <Label Text="NUEVO" Style="{StaticResource DisplaySmall}" FontSize="15" TextColor="{StaticResource BoxInk}" />
+                                    <Label Text="Local o compartido" Style="{StaticResource Mono}" FontSize="9" TextColor="{StaticResource BoxInkSoft}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource Card}" Padding="14,12"
+                                SemanticProperties.Description="Unirme a un carrete con un código">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding JoinCommand}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                <Label Text="#" Style="{StaticResource DisplayLarge}" FontSize="26" TextColor="{DynamicResource YellowInk}" VerticalOptions="Center" />
+                                <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                                    <Label Text="UNIRME" Style="{StaticResource DisplaySmall}" FontSize="15" />
+                                    <Label Text="Código de 6" Style="{StaticResource Mono}" FontSize="9" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- Filtro -->
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                        <Border Style="{StaticResource FilterChip}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="all" />
+                            </Border.GestureRecognizers>
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsFilterAll}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{DynamicResource Ink}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Label Text="TODOS" Style="{StaticResource FilterChipText}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsFilterAll}" Value="True">
+                                        <Setter Property="TextColor" Value="{DynamicResource Bg}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource FilterChip}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="local" />
+                            </Border.GestureRecognizers>
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsFilterLocal}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{DynamicResource Ink}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Label Text="LOCALES" Style="{StaticResource FilterChipText}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsFilterLocal}" Value="True">
+                                        <Setter Property="TextColor" Value="{DynamicResource Bg}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource FilterChip}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="shared" />
+                            </Border.GestureRecognizers>
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsFilterShared}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{DynamicResource Ink}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Label Text="COMPARTIDOS" Style="{StaticResource FilterChipText}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsFilterShared}" Value="True">
+                                        <Setter Property="TextColor" Value="{DynamicResource Bg}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </Border>
+                    </Grid>
+
+                    <!-- Aviso de lo compartido: sin sesión, sin red… -->
+                    <Border Style="{StaticResource NoticeCard}" IsVisible="{Binding HasSharedNotice}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <Label Text="{Binding SharedNotice}" Style="{StaticResource ErrorText}" VerticalOptions="Center" />
+                            <Button Grid.Column="1" Text="Entrar" Command="{Binding SignInCommand}" IsVisible="{Binding CanSignIn}"
+                                    VerticalOptions="Center" Padding="14,6" />
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <CollectionView.EmptyView>
+                <Border Style="{StaticResource EmptyCard}" Margin="2,8">
+                    <VerticalStackLayout Spacing="10">
+                        <c:FilmCanister HeightRequest="96" WidthRequest="110" HorizontalOptions="Center" Exposures="36" />
+                        <Label Text="NADA EN LA MOCHILA" Style="{StaticResource DisplaySmall}" HorizontalTextAlignment="Center" />
+                        <Label Text="Carga tu primer carrete: local, solo para ti, o compartido con tu gente y con fecha de revelado."
+                               Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
+                        <Button Text="Nuevo carrete" Command="{Binding CreateCommand}" HorizontalOptions="Center" Margin="0,6,0,0" />
+                    </VerticalStackLayout>
+                </Border>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:CarreteItem">
+                    <Border Style="{StaticResource Card}" Padding="0" Margin="2,6">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding TapCommand}" />
+                        </Border.GestureRecognizers>
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsDimmed}" Value="True">
+                                <Setter Property="Opacity" Value="0.7" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Grid ColumnDefinitions="118,*" Padding="10,12,14,12" ColumnSpacing="10">
+                            <!-- El bote -->
+                            <Grid HeightRequest="112" VerticalOptions="Center">
+                                <c:FilmCanister LabelColor="{Binding CanisterColor}" LabelText="{Binding CanisterLabel}"
+                                                Exposures="{Binding Exposures}" IsDeveloped="{Binding IsDeveloped}"
+                                                IsDimmed="{Binding IsDimmed}" />
+                                <!-- Revelado con portada: la foto asoma en la tira -->
+                                <Border IsVisible="{Binding HasCover}" WidthRequest="44" HeightRequest="34"
+                                        HorizontalOptions="End" VerticalOptions="Center" Margin="0,0,4,0"
+                                        StrokeShape="RoundRectangle 2" StrokeThickness="0" InputTransparent="True">
+                                    <Image Source="{Binding CoverPath}" Aspect="AspectFill" />
+                                </Border>
+                            </Grid>
+
+                            <VerticalStackLayout Grid.Column="1" Spacing="5" VerticalOptions="Center">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <Label Text="{Binding KindLabel}" Style="{StaticResource Mono}" FontSize="9"
+                                           LineBreakMode="TailTruncation" VerticalOptions="Center" />
+                                    <Border Grid.Column="1" Style="{StaticResource Badge}">
+                                        <Label Text="{Binding Badge}" Style="{StaticResource BadgeText}" />
+                                    </Border>
+                                </Grid>
+                                <Label Text="{Binding Name}" Style="{StaticResource DisplaySmall}" FontSize="17"
+                                       LineBreakMode="TailTruncation" />
+                                <Label Text="{Binding Detail}" Style="{StaticResource Caption}" FontSize="13"
+                                       TextColor="{DynamicResource Ink}" LineBreakMode="TailTruncation" />
+                                <ProgressBar Progress="{Binding Progress}" IsVisible="{Binding ShowProgress}"
+                                             ProgressColor="{DynamicResource Yellow}" HeightRequest="4" />
+                                <Label Text="{Binding Meta}" Style="{StaticResource Mono}" FontSize="10" LineBreakMode="TailTruncation" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.Footer>
+                <BoxView HeightRequest="24" Color="Transparent" />
+            </CollectionView.Footer>
+        </CollectionView>
+    </RefreshView>
+</ContentPage>

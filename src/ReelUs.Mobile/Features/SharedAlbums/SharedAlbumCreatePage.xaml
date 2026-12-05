@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ReelUs.Mobile.Features.SharedAlbums"
+             xmlns:c="clr-namespace:ReelUs.Mobile.Controls"
+             x:Class="ReelUs.Mobile.Features.SharedAlbums.SharedAlbumCreatePage"
+             x:DataType="vm:SharedAlbumCreateViewModel"
+             Title="Nuevo carrete">
+    <ScrollView>
+        <VerticalStackLayout Padding="16,4,16,32" Spacing="12" MaximumWidthRequest="560">
+            <BoxView Style="{StaticResource Band}" Margin="0,0,0,6" />
+
+            <c:SectionHeader Text="El carrete" />
+            <Border Style="{StaticResource Card}" Padding="20">
+                <VerticalStackLayout Spacing="14">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Nombre" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource Field}">
+                            <Entry Text="{Binding Name}" MaxLength="40" Placeholder="Boda de Ana y Luis" />
+                        </Border>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Descripción (opcional)" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource Field}">
+                            <Entry Text="{Binding Description}" MaxLength="280" />
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <c:SectionHeader Text="Revelado" />
+            <Border Style="{StaticResource Card}" Padding="20">
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="Hasta esa fecha nadie ve las fotos de los demás." Style="{StaticResource Caption}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="Día" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource Field}">
+                                <DatePicker Date="{Binding RevealDate}" MinimumDate="{Binding MinimumDate}" Format="dd/MM/yyyy"
+                                            TextColor="{DynamicResource Ink}" BackgroundColor="Transparent" />
+                            </Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1" Spacing="8">
+                            <Label Text="Hora" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource Field}">
+                                <TimePicker Time="{Binding RevealTime}" Format="HH:mm"
+                                            TextColor="{DynamicResource Ink}" BackgroundColor="Transparent" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="Esperar a todo el mundo" />
+                            <Label Text="No se revela hasta que cada persona haya disparado al menos una vez." Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding WaitForEveryone}" VerticalOptions="Center" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="Aportar para mirar" />
+                            <Label Text="Solo ve el carrete revelado quien haya hecho alguna foto." Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding RequirePhotoToView}" VerticalOptions="Center" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <c:SectionHeader Text="Película" />
+            <Border Style="{StaticResource Card}" Padding="20">
+                <VerticalStackLayout Spacing="14">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="{Binding LimitText}" Style="{StaticResource FieldLabel}" />
+                        <Slider Minimum="1" Maximum="100" Value="{Binding PhotoLimit}"
+                                MinimumTrackColor="{DynamicResource Yellow}" MaximumTrackColor="{DynamicResource Line}"
+                                ThumbColor="{DynamicResource Yellow}" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Película del carrete" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource Field}">
+                            <Picker ItemsSource="{Binding FilmNames}" SelectedIndex="{Binding FilmIndex}"
+                                    TextColor="{DynamicResource Ink}" BackgroundColor="Transparent" />
+                        </Border>
+                        <Label Text="«Libre» deja que cada cual elija. Las películas fijas son las de la web."
+                               Style="{StaticResource Caption}" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource AlertCard}" IsVisible="{Binding HasError}">
+                <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" />
+            </Border>
+
+            <Button Text="Cargar el carrete" Command="{Binding CreateCommand}" IsEnabled="{Binding IsNotBusy}" Margin="0,6,0,0" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

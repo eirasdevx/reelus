@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ReelUs.Mobile.Features.Gallery"
+             xmlns:c="clr-namespace:ReelUs.Mobile.Controls"
+             x:Class="ReelUs.Mobile.Features.Gallery.ImportPhotoPage"
+             x:DataType="vm:ImportPhotoViewModel"
+             Title="Importar foto">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+            <c:BrandHeader Kicker="Solo en este dispositivo" Title="Dale tu película" Tag="" />
+            <Label Text="Elige una foto y aplica los filtros de ReelUs. La copia se guarda en tu galería local." Style="{StaticResource Caption}" />
+            <Button Text="Elegir foto del dispositivo" Command="{Binding PickCommand}" IsEnabled="{Binding IsNotBusy}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            <Label Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" Style="{StaticResource ErrorText}" />
+            <VerticalStackLayout IsVisible="{Binding HasPhoto}" IsEnabled="{Binding IsNotBusy}" Spacing="14">
+                <Border BackgroundColor="#151515" StrokeThickness="0" StrokeShape="RoundRectangle 8">
+                    <Grid HeightRequest="300">
+                        <Image Source="{Binding Preview}" Aspect="AspectFit" SemanticProperties.Description="Vista previa con el filtro seleccionado" />
+                        <ActivityIndicator IsRunning="{Binding IsPreviewBusy}" IsVisible="{Binding IsPreviewBusy}" />
+                    </Grid>
+                </Border>
+                <Label Text="Película" Style="{StaticResource FieldLabel}" />
+                <Picker Title="Película" ItemsSource="{Binding Films}" SelectedItem="{Binding Film}" ItemDisplayBinding="{Binding Name, x:DataType=vm:ImportOption}" />
+                <Label Text="Objetivo" Style="{StaticResource FieldLabel}" />
+                <Picker Title="Objetivo" ItemsSource="{Binding Lenses}" SelectedItem="{Binding Lens}" ItemDisplayBinding="{Binding Name, x:DataType=vm:ImportOption}" />
+                <Label Text="Estilo" Style="{StaticResource FieldLabel}" />
+                <Picker Title="Estilo" ItemsSource="{Binding Styles}" SelectedItem="{Binding Style}" ItemDisplayBinding="{Binding Name, x:DataType=vm:ImportOption}" />
+                <Label Text="{Binding Intensity, StringFormat='Intensidad · {0:P0}'}" Style="{StaticResource FieldLabel}" />
+                <Slider Minimum="0" Maximum="1" Value="{Binding Intensity}" SemanticProperties.Description="Intensidad del filtro" />
+                <HorizontalStackLayout Spacing="8">
+                    <CheckBox IsChecked="{Binding PrintDate}" />
+                    <Label Text="Imprimir la fecha de hoy" VerticalOptions="Center" Style="{StaticResource Caption}" />
+                </HorizontalStackLayout>
+                <Button Text="Guardar en mi galería" Command="{Binding SaveCommand}">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding IsPreviewBusy}" Value="True"><Setter Property="IsEnabled" Value="False" /></DataTrigger>
+                        <DataTrigger TargetType="Button" Binding="{Binding Preview}" Value="{x:Null}"><Setter Property="IsEnabled" Value="False" /></DataTrigger>
+                    </Button.Triggers>
+                </Button>
+                <Label Text="Después podrás añadirla a un álbum local o compartirla en un carrete." Style="{StaticResource Caption}" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

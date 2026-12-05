@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ReelUs.Mobile.Features.Settings"
+             xmlns:c="clr-namespace:ReelUs.Mobile.Controls"
+             x:Class="ReelUs.Mobile.Features.Settings.ProfilePage"
+             x:DataType="vm:ProfileViewModel"
+             Shell.NavBarIsVisible="False"
+             Title="Perfil">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,16,16,32" Spacing="12" MaximumWidthRequest="560">
+            <c:PageHeader Title="Ajustes" />
+
+            <!-- Cuenta -->
+            <c:SectionHeader Text="Perfil" />
+            <Border Style="{StaticResource Card}" IsVisible="{Binding IsSignedOut}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="SIN CUENTA" Style="{StaticResource DisplaySmall}" />
+                    <Label Text="La cámara, la galería y los álbumes locales funcionan sin registro y sin conexión. Inicia sesión solo si quieres compartir álbumes con tus amigos."
+                           Style="{StaticResource Caption}" />
+                    <Button Text="Iniciar sesión o crear cuenta" Command="{Binding SignInCommand}" Margin="0,6,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding IsSignedIn}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{Binding DisplayName}" Style="{StaticResource DisplaySmall}" />
+                    <Label Text="{Binding Email}" Style="{StaticResource Mono}" FontSize="12" />
+                    <Button Text="Álbumes compartidos" Command="{Binding SharedAlbumsCommand}" Margin="0,6,0,0" />
+                    <Button Text="Cambiar nombre visible" Style="{StaticResource GhostButton}" Command="{Binding EditNameCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Aspecto: los dos revelados de la app -->
+            <c:SectionHeader Text="Aspecto" />
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                <ContentView BindingContext="{Binding ThemeOptions[0]}">
+                <Border Style="{StaticResource OptionTile}" x:DataType="c:SelectableOption" SemanticProperties.Description="{Binding Name}">
+                    <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding SelectCommand}" /></Border.GestureRecognizers>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                            <Setter Property="Stroke" Value="{DynamicResource YellowBrush}" />
+                            <Setter Property="BackgroundColor" Value="{DynamicResource TintYellow}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <VerticalStackLayout Spacing="3">
+                        <Label Text="{Binding Name}" Style="{StaticResource Strong}" FontSize="14" />
+                        <Label Text="{Binding Description}" Style="{StaticResource Mono}" FontSize="10" />
+                    </VerticalStackLayout>
+                </Border>
+                </ContentView>
+                <ContentView Grid.Column="1" BindingContext="{Binding ThemeOptions[1]}">
+                <Border Style="{StaticResource OptionTile}" x:DataType="c:SelectableOption" SemanticProperties.Description="{Binding Name}">
+                    <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding SelectCommand}" /></Border.GestureRecognizers>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                            <Setter Property="Stroke" Value="{DynamicResource YellowBrush}" />
+                            <Setter Property="BackgroundColor" Value="{DynamicResource TintYellow}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <VerticalStackLayout Spacing="3">
+                        <Label Text="{Binding Name}" Style="{StaticResource Strong}" FontSize="14" />
+                        <Label Text="{Binding Description}" Style="{StaticResource Mono}" FontSize="10" />
+                    </VerticalStackLayout>
+                </Border>
+                </ContentView>
+                <ContentView Grid.Column="2" BindingContext="{Binding ThemeOptions[2]}">
+                <Border Style="{StaticResource OptionTile}" x:DataType="c:SelectableOption" SemanticProperties.Description="{Binding Name}">
+                    <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding SelectCommand}" /></Border.GestureRecognizers>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                            <Setter Property="Stroke" Value="{DynamicResource YellowBrush}" />
+                            <Setter Property="BackgroundColor" Value="{DynamicResource TintYellow}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <VerticalStackLayout Spacing="3">
+                        <Label Text="{Binding Name}" Style="{StaticResource Strong}" FontSize="14" />
+                        <Label Text="{Binding Description}" Style="{StaticResource Mono}" FontSize="10" />
+                    </VerticalStackLayout>
+                </Border>
+                </ContentView>
+            </Grid>
+
+            <!-- Ajustes -->
+            <c:SectionHeader Text="Fotos" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="14">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="Conservar originales" />
+                            <Label Text="Guarda también la foto sin procesar en el almacenamiento privado de la app." Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding KeepOriginals}" VerticalOptions="Center" />
+                    </Grid>
+                    <Button Text="Borrar caché de fotos compartidas" Style="{StaticResource GhostButton}" Command="{Binding ClearCacheCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Privacidad -->
+            <c:SectionHeader Text="Privacidad" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="· Tus fotos son privadas y se guardan solo en este dispositivo." Style="{StaticResource Caption}" />
+                    <Label Text="· Nada se sube automáticamente: tú eliges qué compartir y con quién." Style="{StaticResource Caption}" />
+                    <Label Text="· Las fotos compartidas se envían sin ubicación ni metadatos EXIF." Style="{StaticResource Caption}" />
+                    <Label Text="· Sin publicidad, sin rastreadores, sin reconocimiento facial." Style="{StaticResource Caption}" />
+                    <Label Text="· Los objetivos son simulaciones digitales; no modifican la óptica del dispositivo." Style="{StaticResource Caption}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Sesión -->
+            <c:SectionHeader Text="Sesión" IsVisible="{Binding IsSignedIn}" />
+            <Border Style="{StaticResource Card}" IsVisible="{Binding IsSignedIn}">
+                <VerticalStackLayout Spacing="10">
+                    <Button Text="Cerrar sesión" Style="{StaticResource GhostButton}" Command="{Binding SignOutCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <c:SprocketStrip Margin="0,18,0,0" />
+            <Label Text="{Binding Version}" Style="{StaticResource Mono}" HorizontalTextAlignment="Center" Margin="0,8,0,0" />
+            <Label Text="Different lenses. Shared memories." Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

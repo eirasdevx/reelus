@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="ReelUs.Mobile.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:camera="clr-namespace:ReelUs.Mobile.Features.Camera"
+    xmlns:gallery="clr-namespace:ReelUs.Mobile.Features.Gallery"
+    xmlns:albums="clr-namespace:ReelUs.Mobile.Features.Albums"
+    xmlns:settings="clr-namespace:ReelUs.Mobile.Features.Settings"
+    Title="ReelUs"
+    FlyoutBehavior="Disabled">
+
+    <TabBar>
+        <ShellContent Title="Cámara" Icon="tab_camera.png" Route="camera"
+                      ContentTemplate="{DataTemplate camera:CameraPage}" />
+        <ShellContent Title="Galería" Icon="tab_gallery.png" Route="gallery"
+                      ContentTemplate="{DataTemplate gallery:GalleryPage}" />
+        <ShellContent Title="Carretes" Icon="tab_albums.png" Route="albums"
+                      ContentTemplate="{DataTemplate albums:AlbumsPage}" />
+        <ShellContent Title="Perfil" Icon="tab_profile.png" Route="profile"
+                      ContentTemplate="{DataTemplate settings:ProfilePage}" />
+    </TabBar>
+
+</Shell>

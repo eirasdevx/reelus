@@ -1,0 +1,43 @@
+# syntax=docker/dockerfile:1
+# ReelUs API — multi-stage build. Runtime image: non-root, no SDK, no build tools.
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+
+# Restore first (layer cache) with locked, reproducible dependencies.
+COPY global.json nuget.config dotnet-tools.json Directory.Build.props Directory.Build.targets Directory.Packages.props ./
+COPY src/ReelUs.Contracts/ReelUs.Contracts.csproj src/ReelUs.Contracts/packages.lock.json src/ReelUs.Contracts/
+COPY src/ReelUs.Core/ReelUs.Core.csproj src/ReelUs.Core/packages.lock.json src/ReelUs.Core/
+COPY src/ReelUs.ImageWorker/ReelUs.ImageWorker.csproj src/ReelUs.ImageWorker/packages.lock.json src/ReelUs.ImageWorker/
+COPY src/ReelUs.Api/ReelUs.Api.csproj src/ReelUs.Api/packages.lock.json src/ReelUs.Api/
+RUN dotnet restore src/ReelUs.Api/ReelUs.Api.csproj --locked-mode
+
+COPY src/ReelUs.Contracts/ src/ReelUs.Contracts/
+COPY src/ReelUs.Core/ src/ReelUs.Core/
+COPY src/ReelUs.ImageWorker/ src/ReelUs.ImageWorker/
+COPY src/ReelUs.Api/ src/ReelUs.Api/
+RUN dotnet publish src/ReelUs.Api/ReelUs.Api.csproj -c Release -o /app --no-restore -p:UseAppHost=false -p:ContinuousIntegrationBuild=true
+
+# EF Core migrations bundle (applied by a separate, privileged migration role — never by the API).
+FROM build AS bundle
+RUN dotnet tool restore \
+ && dotnet ef migrations bundle --project src/ReelUs.Api/ReelUs.Api.csproj --configuration Release \
+      --self-contained -r linux-x64 -o /bundle/efbundle
+
+FROM mcr.microsoft.com/dotnet/runtime-deps:10.0 AS migrator
+COPY --from=bundle /bundle/efbundle /efbundle
+USER $APP_UID
+ENTRYPOINT ["/efbundle"]
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+WORKDIR /app
+ENV ASPNETCORE_HTTP_PORTS=8080 \
+    DOTNET_EnableDiagnostics=0 \
+    DOTNET_CLI_TELEMETRY_OPTOUT=1 \
+    ASPNETCORE_ENVIRONMENT=Production
+COPY --from=build --chown=root:root /app .
+# Non-root user provided by the official image (APP_UID=1654). Files are root-owned and read-only for it.
+USER $APP_UID
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "ReelUs.Api.dll"]
