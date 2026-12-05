@@ -9,8 +9,8 @@
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageVersion Include="CommunityToolkit.Maui.Camera" Version="7.0.0" />
     <PackageVersion Include="sqlite-net-pcl" Version="1.11.285" />
-    <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Http" Version="11.0.0" />
   </ItemGroup>
   <ItemGroup Label="Imaging">
     <PackageVersion Include="SkiaSharp" Version="4.158.0" />
